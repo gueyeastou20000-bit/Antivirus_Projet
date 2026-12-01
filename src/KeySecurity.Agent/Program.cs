@@ -4,14 +4,18 @@ using KeySecurity.Contracts.Policy;
 using KeySecurity.Core.Actions;
 using KeySecurity.Core.Bus;
 using KeySecurity.Core.Policy;
-using KeySecurity.Agent;
+using KeySecurity.IPC.Services;
+using Microsoft.AspNetCore.Builder; // Nécessaire pour WebApplication
+using Microsoft.Extensions.Hosting;
 using Serilog;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSerilog(cfg => cfg
+// 1. Configuration de Serilog
+builder.Host.UseSerilog((context, config) => config
     .WriteTo.File(@"C:\ProgramData\KeySecurity\logs\agent-.log", rollingInterval: RollingInterval.Day));
 
+// 2. Injection des dépendances M1
 builder.Services.AddSingleton<IEventBus, InMemoryEventBus>();
 builder.Services.AddSingleton<IPolicyEngine, PolicyEngine>();
 builder.Services.AddSingleton<PolicyService>();
@@ -19,10 +23,21 @@ builder.Services.AddSingleton<IPolicyService>(sp => sp.GetRequiredService<Policy
 builder.Services.AddSingleton<ActionExecutor>();
 builder.Services.AddSingleton<IActionExecutor>(sp => sp.GetRequiredService<ActionExecutor>());
 
-// ⚠️ C'EST ICI QUE ÇA SE JOUE : on ajoute AgentWorker, pas Worker
-builder.Services.AddHostedService<AgentWorker>();
+// 3. Ajout du Worker et de gRPC
+builder.Services.AddHostedService<KeySecurity.Agent.AgentWorker>(); // On précise le namespace complet
+builder.Services.AddGrpc();
 
-builder.Services.AddWindowsService(o => o.ServiceName = "KeySecurityAgent");
+// 4. Configuration du service Windows (si lancé en tant que service)
+builder.Host.UseWindowsService(options => 
+{
+    options.ServiceName = "KeySecurityAgent";
+});
 
-var host = builder.Build();
-await host.RunAsync();
+var app = builder.Build();
+
+// 5. Configuration du serveur web pour gRPC (port local)
+app.Urls.Add("http://localhost:50051");
+app.MapGrpcService<PolicyGrpcService>();
+app.MapGet("/", () => "Communication avec le service KEYSECURITY Agent.");
+
+app.Run();
