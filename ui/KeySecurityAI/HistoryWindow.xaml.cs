@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
+using KeySecurityAI.Services;
 
 namespace KeySecurityAI;
 
@@ -8,31 +10,22 @@ public partial class HistoryWindow : Window
     public HistoryWindow()
     {
         InitializeComponent();
+        LoadHistory();
+    }
 
-        HistoryGrid.ItemsSource = new List<HistoryItem>
-        {
-            new HistoryItem
+    private void LoadHistory()
+    {
+        List<HistoryItem> history = LogService.ReadAll()
+            .Select(log => new HistoryItem
             {
-                Date = "01/12/2026 08:30",
-                Event = "Ouverture de l'application",
-                User = "Utilisateur",
-                Result = "Réussi"
-            },
-            new HistoryItem
-            {
-                Date = "01/12/2026 08:45",
-                Event = "Alerte de sécurité enregistrée",
-                User = "KEYSECURITY AI",
-                Result = "En attente"
-            },
-            new HistoryItem
-            {
-                Date = "01/12/2026 09:00",
-                Event = "Demande d'autorisation",
-                User = "Utilisateur",
-                Result = "En attente"
-            }
-        };
+                Date = log.Time,
+                Event = log.Message,
+                User = log.Module,
+                Result = log.Level
+            })
+            .ToList();
+
+        HistoryGrid.ItemsSource = history;
     }
 }
 

@@ -1,62 +1,83 @@
 ﻿using System.Windows;
+using KeySecurityAI.Services;
 
-namespace KeySecurityAI
+namespace KeySecurityAI;
+
+public partial class MainWindow : Window
 {
-    public partial class MainWindow : Window
+    public MainWindow()
     {
-        public MainWindow()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
 
-        private void TableauBord_Click(object sender, RoutedEventArgs e)
-        {
-            MessageBox.Show(
-                "Vous etes deja sur le tableau de bord.",
-                "KEYSECURITY AI"
-            );
-        }
+        LogService.Write(
+            "INFO",
+            "Application",
+            "KEYSECURITY AI a demarre."
+        );
 
-        private void Alertes_Click(object sender, RoutedEventArgs e)
-        {
-            AlertsWindow alertsWindow = new AlertsWindow();
-            alertsWindow.Owner = this;
-            alertsWindow.ShowDialog();
-        }
+        NotificationService.InitializeDemoNotificationsIfNeeded();
 
-        private void Incidents_Click(object sender, RoutedEventArgs e)
-        {
-            IncidentsWindow incidentsWindow = new IncidentsWindow();
-            incidentsWindow.Owner = this;
-            incidentsWindow.ShowDialog();
-        }
+        UpdateNotificationCount();
+    }
 
-        private void CentreControle_Click(object sender, RoutedEventArgs e)
-        {
-            ControlCenterWindow controlWindow = new ControlCenterWindow();
-            controlWindow.Owner = this;
-            controlWindow.ShowDialog();
-        }
+    private void UpdateNotificationCount()
+    {
+        NotificationCount.Text =
+            NotificationService.GetUnreadCount().ToString();
+    }
 
-        private void Historique_Click(object sender, RoutedEventArgs e)
-        {
-            HistoryWindow historyWindow = new HistoryWindow();
-            historyWindow.Owner = this;
-            historyWindow.ShowDialog();
-        }
+    private void TableauBord_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show(
+            "Vous etes deja sur le tableau de bord.",
+            "KEYSECURITY AI"
+        );
+    }
 
-        private void Observabilite_Click(object sender, RoutedEventArgs e)
+    private void Notifications_Click(object sender, RoutedEventArgs e)
+    {
+        NotificationsWindow window = new NotificationsWindow
         {
-            ObservabilityWindow observabilityWindow = new ObservabilityWindow();
-            observabilityWindow.Owner = this;
-            observabilityWindow.ShowDialog();
-        }
+            Owner = this
+        };
 
-        private void Parametres_Click(object sender, RoutedEventArgs e)
-        {
-            SettingsWindow settingsWindow = new SettingsWindow();
-            settingsWindow.Owner = this;
-            settingsWindow.ShowDialog();
-        }
+        window.ShowDialog();
+        UpdateNotificationCount();
+    }
+
+    private void Alertes_Click(object sender, RoutedEventArgs e)
+    {
+        AlertsWindow window = new AlertsWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void Incidents_Click(object sender, RoutedEventArgs e)
+    {
+        IncidentsWindow window = new IncidentsWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void CentreControle_Click(object sender, RoutedEventArgs e)
+    {
+        ControlCenterWindow window = new ControlCenterWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void Historique_Click(object sender, RoutedEventArgs e)
+    {
+        HistoryWindow window = new HistoryWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void Observabilite_Click(object sender, RoutedEventArgs e)
+    {
+        ObservabilityWindow window = new ObservabilityWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void Parametres_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsWindow window = new SettingsWindow { Owner = this };
+        window.ShowDialog();
     }
 }

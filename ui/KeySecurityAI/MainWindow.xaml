@@ -74,6 +74,28 @@
                             Click="TableauBord_Click"
                             Style="{StaticResource MenuButton}"/>
 
+                    <!-- NOTIFICATIONS -->
+                    <Button Click="Notifications_Click"
+                            Style="{StaticResource MenuButton}">
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Notifications"/>
+
+                            <Border Background="#DC2626"
+                                    CornerRadius="9"
+                                    Padding="7,2"
+                                    Margin="12,0,0,0">
+
+                                <TextBlock x:Name="NotificationCount"
+                                           Text="0"
+                                           Foreground="White"
+                                           FontSize="11"
+                                           FontWeight="Bold"/>
+                            </Border>
+                        </StackPanel>
+
+                    </Button>
+
                     <Button Content="Alertes"
                             Click="Alertes_Click"
                             Style="{StaticResource MenuButton}"/>
@@ -153,7 +175,7 @@
                                    FontWeight="Bold"
                                    Margin="0,10,0,5"/>
 
-                        <TextBlock Text="Aucune protection reelle nest encore connectee."
+                        <TextBlock Text="Aucune protection reelle n'est encore connectee."
                                    Foreground="White"
                                    FontSize="13"/>
 
@@ -216,7 +238,7 @@
                                        Foreground="#8492A6"
                                        FontSize="13"/>
 
-                                                        <TextBlock Text="03"
+                            <TextBlock Text="03"
                                        Foreground="White"
                                        FontSize="25"
                                        FontWeight="Bold"
@@ -226,11 +248,13 @@
 
                 </UniformGrid>
 
+                <!-- ACTIVITE RECENTE -->
                 <Border Background="#1C2638"
                         CornerRadius="12"
                         Padding="22">
 
                     <StackPanel>
+
                         <TextBlock Text="Activite recente"
                                    FontSize="20"
                                    FontWeight="Bold"
@@ -248,6 +272,7 @@
                         <TextBlock Text="- Centre de controle disponible"
                                    Foreground="#DCE3EE"
                                    Margin="0,7"/>
+
                     </StackPanel>
                 </Border>
 

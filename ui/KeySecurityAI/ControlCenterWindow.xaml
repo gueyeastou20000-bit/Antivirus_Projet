@@ -4,6 +4,8 @@
         Title="Centre de contrôle - KEYSECURITY AI"
         Height="600"
         Width="900"
+        MinHeight="500"
+        MinWidth="700"
         WindowStartupLocation="CenterOwner"
         Background="#0B1020">
 
@@ -15,6 +17,7 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,25">
+
             <TextBlock Text="CENTRE DE CONTRÔLE"
                        Foreground="#F97316"
                        FontSize="13"
@@ -27,7 +30,9 @@
                        Margin="0,8"/>
 
             <TextBlock Text="Examinez les actions proposées avant toute autorisation."
-                       Foreground="#94A3B8"/>
+                       Foreground="#94A3B8"
+                       FontSize="13"/>
+
         </StackPanel>
 
         <Border Grid.Row="1"
@@ -36,6 +41,7 @@
                 Padding="25">
 
             <StackPanel>
+
                 <TextBlock Text="DEMANDE D'AUTORISATION"
                            Foreground="#F97316"
                            FontWeight="Bold"
@@ -65,7 +71,8 @@
                            TextWrapping="Wrap"
                            Margin="0,8,0,20"/>
 
-                <TextBlock Text="Statut : EN ATTENTE DE VOTRE DÉCISION"
+                <TextBlock x:Name="DecisionStatus"
+                           Text="STATUT : EN ATTENTE DE VOTRE DÉCISION"
                            Foreground="#F97316"
                            FontWeight="Bold"
                            Margin="0,0,0,25"/>
@@ -73,7 +80,8 @@
                 <StackPanel Orientation="Horizontal"
                             HorizontalAlignment="Center">
 
-                    <Button Content="Autoriser"
+                    <Button x:Name="AutoriserButton"
+                            Content="Autoriser"
                             Click="Autoriser_Click"
                             Background="#16A34A"
                             Foreground="White"
@@ -83,7 +91,8 @@
                             FontWeight="Bold"
                             Cursor="Hand"/>
 
-                    <Button Content="Refuser"
+                    <Button x:Name="RefuserButton"
+                            Content="Refuser"
                             Click="Refuser_Click"
                             Background="#DC2626"
                             Foreground="White"
@@ -93,7 +102,9 @@
                             Cursor="Hand"/>
 
                 </StackPanel>
+
             </StackPanel>
+
         </Border>
 
         <TextBlock Grid.Row="2"
@@ -102,5 +113,7 @@
                    FontSize="11"
                    HorizontalAlignment="Center"
                    Margin="0,18,0,0"/>
+
     </Grid>
+
 </Window>
