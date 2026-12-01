@@ -24,11 +24,23 @@ Clés `Metadata` : `verdict`, `confidence`, `risk_score`, `mode`, `format`, `ent
 - Mode `StaticOnly` : jamais `Malicious` sans observation du comportement, sauf fichier de test EICAR.
 - Noms d'indicateurs en snake_case, stables : `double_extension`, `extension_mismatch`, `pe_rwx_section`, `pe_packer_section`, `pe_high_entropy_section`, `pe_entrypoint_outside_section`, `pe_no_imports`, `pe_malformed`, `archive_path_traversal`, `archive_contains_executable`, `archive_double_extension`, `archive_bomb_suspected`, `archive_corrupt`, `high_entropy`, `eicar_test_file`.
 
+### Mode isolé (Windows Sandbox)
+- `IsolatedSandboxAnalyzer` fait d'abord l'analyse statique. Seuls les fichiers `Suspicious` exécutables (PE hors `.dll`, scripts) sont lancés dans un environnement isolé (30 s d'observation par défaut).
+- Le verdict peut alors être `Malicious` avec `Mode=Isolated`. Si l'isolation échoue, le rapport statique est rendu avec l'indicateur `isolation_unavailable`.
+- Une seule exécution isolée à la fois (Windows Sandbox n'autorise qu'une instance) : compter 1 à 2 minutes par fichier. Les appelants (M2, M4) ne doivent pas bloquer dessus.
+- Indicateurs de comportement : `ransomware_like_activity`, `canary_files_modified`, `persistence_run_key`, `persistence_scheduled_task`, `persistence_startup_folder`, `suspicious_child_process`, `network_attempt`, `dropped_executable`, `mass_file_creation`, `isolation_unavailable`.
+- Prérequis : Windows 10/11 Pro, Entreprise ou Éducation, avec la fonctionnalité « Bac à sable Windows » activée.
+
 ### Branchement côté Agent (M1)
 ```csharp
 builder.Services.AddSingleton<StaticSandboxAnalyzer>();
 builder.Services.AddSingleton<ISandboxAnalyzer>(sp =>
-    new CachingSandboxAnalyzer(sp.GetRequiredService<StaticSandboxAnalyzer>()));
+{
+    ISandboxAnalyzer analyzer = sp.GetRequiredService<StaticSandboxAnalyzer>();
+    if (WindowsSandboxBackend.IsAvailable)
+        analyzer = new IsolatedSandboxAnalyzer(analyzer, new WindowsSandboxBackend());
+    return new CachingSandboxAnalyzer(analyzer);
+});
 builder.Services.AddSingleton<IDownloadAnalyzer, KdiAnalyzer>();
 builder.Services.AddSingleton<SandboxBusSubscriber>();
 // au démarrage : await app.Services.GetRequiredService<SandboxBusSubscriber>().StartAsync();
