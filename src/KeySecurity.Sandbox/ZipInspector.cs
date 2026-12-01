@@ -3,7 +3,7 @@ using KeySecurity.Contracts.Sandbox;
 
 namespace KeySecurity.Sandbox;
 
-/// <summary>Inspection d'une archive ZIP sans rien extraire sur le disque.</summary>
+/// <summary>Inspection d'une archive ZIP complète sans rien extraire sur le disque.</summary>
 public static class ZipInspector
 {
     private const int MaxEntriesInspected = 100_000;
@@ -23,9 +23,7 @@ public static class ZipInspector
             long totalUncompressed = 0;
             long totalCompressed = 0;
             var count = 0;
-            string? traversal = null;
-            string? executable = null;
-            string? doubleExtension = null;
+            var names = new List<string>();
 
             foreach (var entry in zip.Entries)
             {
@@ -33,26 +31,10 @@ public static class ZipInspector
                     break;
                 totalUncompressed += entry.Length;
                 totalCompressed += entry.CompressedLength;
-
-                var name = entry.FullName.Replace('\\', '/');
-                if (name.EndsWith('/'))
-                    continue;
-
-                if (traversal is null && (name.StartsWith('/') || name.Split('/').Contains("..")
-                    || (name.Length > 1 && name[1] == ':')))
-                    traversal = entry.FullName;
-                if (executable is null && ExtensionRules.IsExecutableName(name))
-                    executable = entry.FullName;
-                if (doubleExtension is null && ExtensionRules.HasDoubleExtension(Path.GetFileName(name)))
-                    doubleExtension = entry.FullName;
+                names.Add(entry.FullName);
             }
 
-            if (traversal is not null)
-                indicators.Add(new("archive_path_traversal", 0.60, $"Entrée avec chemin dangereux (zip-slip) : {traversal}."));
-            if (executable is not null)
-                indicators.Add(new("archive_contains_executable", 0.30, $"L'archive contient un exécutable ou un script : {executable}."));
-            if (doubleExtension is not null)
-                indicators.Add(new("archive_double_extension", 0.40, $"Entrée à double extension : {doubleExtension}."));
+            indicators.AddRange(ZipNameRules.Inspect(names));
 
             var ratio = totalCompressed > 0 ? (double)totalUncompressed / totalCompressed : 0;
             if (count > MaxEntriesBeforeBombSuspicion

@@ -3,8 +3,8 @@ using KeySecurity.Contracts.Sandbox;
 namespace KeySecurity.Sandbox;
 
 /// <summary>
-/// KDI (KEYSECURITY Download Intelligence), version prototype : score de confiance d'un téléchargement terminé,
-/// à partir du rapport sandbox et de la source. L'analyse progressive par morceaux viendra ensuite.
+/// KDI (KEYSECURITY Download Intelligence) : score de confiance d'un téléchargement,
+/// à partir du rapport sandbox et de la source. Pour l'analyse pendant le téléchargement, voir ProgressiveDownloadAnalyzer.
 /// </summary>
 public sealed class KdiAnalyzer : IDownloadAnalyzer
 {
@@ -18,13 +18,20 @@ public sealed class KdiAnalyzer : IDownloadAnalyzer
     public async Task<KdiScore> ScoreAsync(SandboxRequest request, CancellationToken ct = default)
     {
         var report = await _sandbox.AnalyzeAsync(request, ct);
+        return Score(report, request.SourceUrl);
+    }
+
+    /// <summary>Calcule le score KDI d'un rapport déjà produit, sans relancer d'analyse.</summary>
+    public static KdiScore Score(SandboxReport report, string? sourceUrl)
+    {
+        ArgumentNullException.ThrowIfNull(report);
         var reasons = report.Indicators.Where(i => i.Weight > 0).Select(i => i.Name).ToList();
 
         var trust = report.Verdict.Kind == SandboxVerdictKind.Unknown ? 0.5 : 1.0 - report.RiskScore;
         if (report.Verdict.Kind == SandboxVerdictKind.Unknown)
             reasons.Add("analysis_incomplete");
 
-        var (penalty, sourceReasons) = ScoreSource(request.SourceUrl);
+        var (penalty, sourceReasons) = ScoreSource(sourceUrl);
         trust -= penalty;
         reasons.AddRange(sourceReasons);
 
