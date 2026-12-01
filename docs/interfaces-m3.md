@@ -26,8 +26,12 @@ Clés `Metadata` : `verdict`, `confidence`, `risk_score`, `mode`, `format`, `ent
 
 ### Branchement côté Agent (M1)
 ```csharp
-builder.Services.AddSingleton<ISandboxAnalyzer, StaticSandboxAnalyzer>();
+builder.Services.AddSingleton<StaticSandboxAnalyzer>();
+builder.Services.AddSingleton<ISandboxAnalyzer>(sp =>
+    new CachingSandboxAnalyzer(sp.GetRequiredService<StaticSandboxAnalyzer>()));
 builder.Services.AddSingleton<IDownloadAnalyzer, KdiAnalyzer>();
 builder.Services.AddSingleton<SandboxBusSubscriber>();
 // au démarrage : await app.Services.GetRequiredService<SandboxBusSubscriber>().StartAsync();
 ```
+`CachingSandboxAnalyzer` met les rapports en cache (1 h, 1000 entrées par défaut), fusionne les demandes identiques simultanées
+et limite les analyses parallèles (2 par défaut). Un fichier modifié ou encore en cours d'écriture est ré-analysé.
