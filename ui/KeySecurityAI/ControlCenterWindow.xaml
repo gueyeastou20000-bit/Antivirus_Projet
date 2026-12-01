@@ -1,0 +1,106 @@
+<Window x:Class="KeySecurityAI.ControlCenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Centre de contrôle - KEYSECURITY AI"
+        Height="600"
+        Width="900"
+        WindowStartupLocation="CenterOwner"
+        Background="#0B1020">
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,25">
+            <TextBlock Text="CENTRE DE CONTRÔLE"
+                       Foreground="#F97316"
+                       FontSize="13"
+                       FontWeight="Bold"/>
+
+            <TextBlock Text="Autorisations des actions"
+                       Foreground="White"
+                       FontSize="27"
+                       FontWeight="Bold"
+                       Margin="0,8"/>
+
+            <TextBlock Text="Examinez les actions proposées avant toute autorisation."
+                       Foreground="#94A3B8"/>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Background="#17233A"
+                CornerRadius="12"
+                Padding="25">
+
+            <StackPanel>
+                <TextBlock Text="DEMANDE D'AUTORISATION"
+                           Foreground="#F97316"
+                           FontWeight="Bold"
+                           FontSize="13"/>
+
+                <TextBlock Text="L'IA souhaite effectuer une action."
+                           Foreground="White"
+                           FontSize="21"
+                           FontWeight="Bold"
+                           Margin="0,18,0,12"/>
+
+                <TextBlock Text="Action proposée :"
+                           Foreground="#94A3B8"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="Analyser un fichier suspect"
+                           Foreground="White"
+                           FontSize="17"
+                           Margin="0,8,0,18"/>
+
+                <TextBlock Text="Explication :"
+                           Foreground="#94A3B8"
+                           FontWeight="Bold"/>
+
+                <TextBlock Text="Un fichier nécessite une vérification supplémentaire. L'analyse est proposée à l'utilisateur."
+                           Foreground="White"
+                           TextWrapping="Wrap"
+                           Margin="0,8,0,20"/>
+
+                <TextBlock Text="Statut : EN ATTENTE DE VOTRE DÉCISION"
+                           Foreground="#F97316"
+                           FontWeight="Bold"
+                           Margin="0,0,0,25"/>
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center">
+
+                    <Button Content="Autoriser"
+                            Click="Autoriser_Click"
+                            Background="#16A34A"
+                            Foreground="White"
+                            Padding="25,12"
+                            Margin="0,0,15,0"
+                            BorderThickness="0"
+                            FontWeight="Bold"
+                            Cursor="Hand"/>
+
+                    <Button Content="Refuser"
+                            Click="Refuser_Click"
+                            Background="#DC2626"
+                            Foreground="White"
+                            Padding="25,12"
+                            BorderThickness="0"
+                            FontWeight="Bold"
+                            Cursor="Hand"/>
+
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Grid.Row="2"
+                   Text="MODE DÉMONSTRATION : aucune action réelle n'est exécutée."
+                   Foreground="#94A3B8"
+                   FontSize="11"
+                   HorizontalAlignment="Center"
+                   Margin="0,18,0,0"/>
+    </Grid>
+</Window>
