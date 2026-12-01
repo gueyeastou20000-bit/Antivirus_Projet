@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    # Windows : le projet contient une interface WPF et des API Windows.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          dotnet-quality: ga
+
+      - name: Compilation
+        run: dotnet build KeySecurityAI.slnx --configuration Release
+
+      - name: Tests
+        run: dotnet test KeySecurityAI.slnx --configuration Release --no-build --verbosity normal
