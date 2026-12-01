@@ -14,26 +14,30 @@ public partial class IncidentsWindow : Window
         {
             new IncidentItem
             {
-                Name = "Activité suspecte",
+                Name = "Activite suspecte",
                 Severity = "Critique",
                 Status = "En cours",
-                Details = "Une activité inhabituelle a été signalée. Analyse nécessaire."
+                Details = "Une activite inhabituelle a ete signalee. Une analyse est necessaire."
             },
+
             new IncidentItem
             {
                 Name = "Connexion inhabituelle",
                 Severity = "Moyenne",
-                Status = "À examiner",
-                Details = "Une tentative de connexion inhabituelle a été signalée."
+                Status = "A examiner",
+                Details = "Une tentative de connexion inhabituelle a ete signalee."
             },
+
             new IncidentItem
             {
                 Name = "Modification de fichier",
                 Severity = "Moyenne",
                 Status = "En cours",
-                Details = "Une modification inhabituelle d'un fichier a été signalée."
+                Details = "Une modification inhabituelle d'un fichier a ete signalee."
             }
         };
+
+        IncidentsGrid.SelectedIndex = 0;
     }
 
     private void IncidentsGrid_SelectionChanged(
@@ -44,7 +48,7 @@ public partial class IncidentsWindow : Window
         {
             IncidentDetails.Text =
                 "Incident : " + incident.Name +
-                "\nGravité : " + incident.Severity +
+                "\nGravite : " + incident.Severity +
                 "\nStatut : " + incident.Status +
                 "\n\nExplication : " + incident.Details;
         }
