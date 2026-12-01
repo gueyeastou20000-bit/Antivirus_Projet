@@ -11,7 +11,7 @@ public sealed record ScanResult(string? Sha256, IReadOnlyList<DetectionSignal> S
 public sealed class SignatureScanner
 {
     // Un fichier géant ne doit pas faire planter le scanner
-    private const long MaxFileSize = 50L * 1024 * 1024;
+    internal const long MaxFileSize = 50L * 1024 * 1024;
 
     // Chaîne de test EICAR (inoffensive), coupée en morceaux pour que Defender ne bloque pas ce fichier
     private static readonly byte[] EicarPattern = Encoding.ASCII.GetBytes(
