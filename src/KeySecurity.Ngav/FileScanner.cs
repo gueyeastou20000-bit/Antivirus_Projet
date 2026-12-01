@@ -11,18 +11,22 @@ public sealed class FileScanner
     }
 
     /// <summary>Analyse un contenu déjà chargé en mémoire.</summary>
-    public ScanResult ScanBytes(byte[] data)
+    public ScanResult ScanBytes(byte[] data, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(data);
 
         var signatureResult = _signatureScanner.ScanBytes(data);
         var staticSignals = StaticAnalyzer.Analyze(data);
-        var signals = signatureResult.Signals.Concat(staticSignals).ToArray();
+        var scriptSignals = ScriptAnalyzer.Analyze(data, fileName);
+        var signals = signatureResult.Signals
+            .Concat(staticSignals)
+            .Concat(scriptSignals)
+            .ToArray();
 
         return new ScanResult(signatureResult.Sha256, signals);
     }
 
-    /// <summary>Lit un fichier une seule fois, sans l'exécuter, puis lance les deux analyses.</summary>
+    /// <summary>Lit un fichier une seule fois, sans l'exécuter, puis lance les analyseurs disponibles.</summary>
     public ScanResult ScanFile(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -45,7 +49,7 @@ public sealed class FileScanner
                 contents.Write(buffer, 0, bytesRead);
             }
 
-            return ScanBytes(contents.ToArray());
+            return ScanBytes(contents.ToArray(), path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
