@@ -8,6 +8,9 @@
     <Project Path="src/KeySecurity.Sandbox/KeySecurity.Sandbox.csproj" />
     <Project Path="src/KeySecurity.Stubs/KeySecurity.Stubs.csproj" />
   </Folder>
+  <Folder Name="/ui/">
+    <Project Path="ui/KeySecurityAI/KeySecurityAI.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KeySecurity.Core.Tests/KeySecurity.Core.Tests.csproj" />
   </Folder>
