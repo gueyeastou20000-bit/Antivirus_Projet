@@ -1,0 +1,59 @@
+<Window x:Class="KeySecurityAI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Paramètres"
+        Height="550" Width="850"
+        WindowStartupLocation="CenterOwner"
+        Background="#101522">
+
+    <Grid Margin="30">
+        <StackPanel>
+            <TextBlock Text="PARAMÈTRES"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       Margin="0,0,0,25"/>
+
+            <Border Background="#1C2638" Padding="20" CornerRadius="10">
+                <StackPanel>
+                    <TextBlock Text="Général"
+                               FontSize="20"
+                               Foreground="#FF9F43"
+                               Margin="0,0,0,15"/>
+
+                    <CheckBox Content="Activer les notifications"
+                              Foreground="White"
+                              IsChecked="True"
+                              Margin="0,10"/>
+
+                    <CheckBox Content="Afficher les alertes importantes"
+                              Foreground="White"
+                              IsChecked="True"
+                              Margin="0,10"/>
+
+                    <CheckBox Content="Démarrer en mode démonstration"
+                              Foreground="White"
+                              IsChecked="True"
+                              Margin="0,10"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Sécurité"
+                       FontSize="20"
+                       Foreground="#FF9F43"
+                       Margin="0,25,0,10"/>
+
+            <Border Background="#1C2638" Padding="20" CornerRadius="10">
+                <StackPanel>
+                    <TextBlock Text="Les actions système restent désactivées en mode démonstration."
+                               Foreground="White"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="KEYSECURITY AI - Version de démonstration"
+                       Foreground="#8492A6"
+                       Margin="0,30,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>
