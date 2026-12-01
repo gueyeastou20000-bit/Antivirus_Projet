@@ -14,5 +14,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KeySecurity.Core.Tests/KeySecurity.Core.Tests.csproj" />
+    <Project Path="tests/KeySecurity.Sandbox.Tests/KeySecurity.Sandbox.Tests.csproj" />
   </Folder>
 </Solution>
