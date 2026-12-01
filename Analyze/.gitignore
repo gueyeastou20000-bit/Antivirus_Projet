@@ -1,0 +1,29 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Compilation .NET
+**/bin/
+**/obj/
+
+# Fichiers temporaires
+*.tmp
+*.temp
+*.log
+
+# Résultats de tests
+TestResults/
+coverage/
+
+# Fichiers système Windows
+Thumbs.db
+Desktop.ini
+
+# Fichiers personnels
+.env
+.env.*
+!.env.example
