@@ -2,12 +2,13 @@ namespace KeySecurity.Sandbox;
 
 /// <summary>
 /// Script PowerShell exécuté À L'INTÉRIEUR de Windows Sandbox (jamais sur la machine hôte).
-/// Il pose des fichiers piège, lance l'échantillon, observe pendant N secondes puis écrit result.json et éteint la machine isolée.
+/// Il pose des fichiers piège, lance l'échantillon, observe pendant N secondes puis écrit result.json et éteint la machine isolée
+/// (sauf avec -NoShutdown, utilisé par le backend VMware qui pilote l'arrêt de la machine depuis l'hôte).
 /// </summary>
 public static class GuestScript
 {
     public const string Content = """
-param([string]$Sample, [string]$Out, [int]$Seconds = 30)
+param([string]$Sample, [string]$Out, [int]$Seconds = 30, [switch]$NoShutdown)
 $ErrorActionPreference = 'SilentlyContinue'
 $execExt = @('.exe','.dll','.bat','.cmd','.ps1','.vbs','.vbe','.js','.jse','.wsf','.hta','.scr','.msi','.com')
 $result = [ordered]@{
@@ -130,6 +131,6 @@ catch {
 }
 
 Save-Result
-shutdown.exe /s /t 0
+if (-not $NoShutdown) { shutdown.exe /s /t 0 }
 """;
 }

@@ -46,11 +46,17 @@ public sealed class ProgressiveDownloadOptions
 /// <summary>
 /// KDI progressif : suit un fichier pendant qu'il est écrit, analyse son début à mesure qu'il arrive,
 /// alerte tôt si ce début est suspect, puis lance l'analyse complète quand le téléchargement est terminé.
-/// Les navigateurs écrivent d'abord sous un nom temporaire (.crdownload, .part...) : le suivi passe au nom final au renommage.
+/// Les navigateurs et clients torrent écrivent d'abord sous un nom temporaire (.crdownload, .part, .!qB...) : le suivi passe au nom final au renommage.
 /// </summary>
 public sealed class ProgressiveDownloadAnalyzer
 {
-    private static readonly string[] TemporaryExtensions = { ".crdownload", ".part", ".partial", ".download", ".opdownload", ".tmp" };
+    private static readonly string[] TemporaryExtensions =
+    {
+        // navigateurs
+        ".crdownload", ".part", ".partial", ".download", ".opdownload", ".filepart", 
+        // clients torrent (uTorrent, qBittorrent, BitComet) et divers
+        ".!ut", ".!qb", ".bc!", ".tmp"
+    };
 
     private readonly ISandboxAnalyzer _sandbox;
     private readonly ProgressiveDownloadOptions _options;
@@ -143,9 +149,11 @@ public sealed class ProgressiveDownloadAnalyzer
             }
             else if (sinceChange.Elapsed >= _options.StableFor && !IsTemporaryName(path) && CanReadWithoutWriters(path))
             {
-                var finalRequest = request with { FilePath = path, OriginalFileName = displayName };
+                // La source vient de la demande, sinon de la marque Mark-of-the-Web posée par le navigateur à la fin du téléchargement.
+                var sourceUrl = request.SourceUrl ?? MarkOfTheWeb.SourceUrl(MarkOfTheWeb.TryRead(path));
+                var finalRequest = request with { FilePath = path, OriginalFileName = displayName, SourceUrl = sourceUrl };
                 var report = await _sandbox.AnalyzeAsync(finalRequest, ct);
-                var score = KdiAnalyzer.Score(report, request.SourceUrl);
+                var score = KdiAnalyzer.Score(report, sourceUrl);
                 yield return new DownloadProgress(DownloadPhase.Completed, path, length, report.RiskScore, report.Indicators, score, report);
                 yield break;
             }

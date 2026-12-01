@@ -103,6 +103,8 @@ public sealed class StaticSandboxAnalyzer : ISandboxAnalyzer
         {
             case DetectedFormat.Pe:
                 indicators.AddRange(PeInspector.Inspect(request.FilePath));
+                var signature = await Task.Run(() => AuthenticodeVerifier.Verify(request.FilePath), ct);
+                indicators.AddRange(AuthenticodeVerifier.ToIndicators(signature));
                 break;
             case DetectedFormat.Zip:
                 indicators.AddRange(ZipInspector.Inspect(request.FilePath));

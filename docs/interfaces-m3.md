@@ -34,12 +34,20 @@ Clés `Metadata` : `verdict`, `confidence`, `risk_score`, `mode`, `format`, `ent
   - **`phase=abandoned`** : `verdict=Unknown`, `reason` (`timeout` ou `file_removed`).
 - Source du téléchargement : `Metadata["source_url"]` de l'événement `Download/Created` (optionnel).
 
+### Analyse approfondie des exécutables et des sources
+- **Imports PE** : la table d'imports est lue et évaluée (`pe_api_process_injection`, `pe_api_keylogging`, `pe_api_ransomware_pattern`, `pe_api_downloader`, `pe_api_antidebug`, `pe_api_dynamic_resolution`). Ce sont des indices : des outils légitimes (débogueurs, antivirus) importent aussi ces fonctions.
+- **Signature Authenticode** (Windows) : `signature_valid` (poids 0, la confiance KDI gagne 0,10), `signature_invalid` (0,60 : fichier modifié après signature ou certificat révoqué), `signature_untrusted` (0,15). Un fichier sans signature intégrée ne produit aucun indicateur : les fichiers système Windows sont signés par catalogue.
+- **Source du téléchargement** : si `source_url` n'est pas fourni, M3 lit la marque Mark-of-the-Web (`Zone.Identifier`) posée par le navigateur. Raisons KDI de source : `source_non_https`, `source_ip_literal`, `source_url_shortener`, `source_punycode`, `source_userinfo_in_url`, `source_nonstandard_port`, `source_url_invalid`.
+- **Clients de téléchargement suivis** : navigateurs (`.crdownload`, `.part`, `.download`, `.opdownload`, `.filepart`) et clients torrent (`.!ut`, `.!qB`, `.bc!`).
+
 ### Mode isolé (Windows Sandbox)
 - `IsolatedSandboxAnalyzer` fait d'abord l'analyse statique. Seuls les fichiers `Suspicious` exécutables (PE hors `.dll`, scripts) sont lancés dans un environnement isolé (30 s d'observation par défaut).
 - Le verdict peut alors être `Malicious` avec `Mode=Isolated`. Si l'isolation échoue, le rapport statique est rendu avec l'indicateur `isolation_unavailable`.
 - Une seule exécution isolée à la fois (Windows Sandbox n'autorise qu'une instance) : compter 1 à 2 minutes par fichier. Les appelants (M2, M4) ne doivent pas bloquer dessus.
 - Indicateurs de comportement : `ransomware_like_activity`, `canary_files_modified`, `persistence_run_key`, `persistence_scheduled_task`, `persistence_startup_folder`, `suspicious_child_process`, `network_attempt`, `dropped_executable`, `mass_file_creation`, `isolation_unavailable`.
-- Prérequis : Windows 10/11 Pro, Entreprise ou Éducation, avec la fonctionnalité « Bac à sable Windows » activée.
+- Prérequis Windows Sandbox : Windows 10/11 Pro, Entreprise ou Éducation, avec la fonctionnalité « Bac à sable Windows » activée.
+- **Alternative VMware** (`VmwareBackend`, pilotée par `vmrun`) : restauration d'un instantané propre avant et après chaque analyse. Prérequis à garantir à la configuration : carte réseau déconnectée, aucun dossier partagé ni glisser-déposer, VMware Tools installés, compte invité dédié (le mot de passe passe par la ligne de commande de vmrun).
+- `IsolationBackendFactory.CreateDefault()` choisit Windows Sandbox si disponible, sinon VMware si `KEYSECURITY_VMX`, `KEYSECURITY_VM_USER` et `KEYSECURITY_VM_PASSWORD` sont définies (facultatives : `KEYSECURITY_VM_SNAPSHOT`, `KEYSECURITY_VMRUN`).
 
 ### Branchement côté Agent (M1)
 ```csharp
@@ -47,8 +55,9 @@ builder.Services.AddSingleton<StaticSandboxAnalyzer>();
 builder.Services.AddSingleton<ISandboxAnalyzer>(sp =>
 {
     ISandboxAnalyzer analyzer = sp.GetRequiredService<StaticSandboxAnalyzer>();
-    if (WindowsSandboxBackend.IsAvailable)
-        analyzer = new IsolatedSandboxAnalyzer(analyzer, new WindowsSandboxBackend());
+    var backend = IsolationBackendFactory.CreateDefault();   // Windows Sandbox, sinon VMware, sinon null
+    if (backend is not null)
+        analyzer = new IsolatedSandboxAnalyzer(analyzer, backend);
     return new CachingSandboxAnalyzer(analyzer);
 });
 builder.Services.AddSingleton<IDownloadAnalyzer, KdiAnalyzer>();

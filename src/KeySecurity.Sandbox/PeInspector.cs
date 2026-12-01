@@ -74,12 +74,27 @@ public static class PeInspector
             if (!managed && peHeader.ImportTableDirectory.Size == 0)
                 indicators.Add(new("pe_no_imports", 0.25, "Aucun import déclaré (résolution d'API probablement dynamique)."));
             if (peHeader.CertificateTableDirectory.Size > 0)
-                indicators.Add(new("pe_signature_block_present", 0.0, "Bloc de signature présent. Sa validité n'est pas vérifiée ici."));
+                indicators.Add(new("pe_signature_block_present", 0.0, "Bloc de signature présent. Sa validité est vérifiée séparément."));
+
+            indicators.AddRange(InspectImports(peReader));
         }
         catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or EndOfStreamException or ArgumentException)
         {
             indicators.Add(new("pe_malformed", 0.30, "Fichier annoncé comme PE mais structure invalide."));
         }
         return indicators;
+    }
+
+    /// <summary>Une table d'imports illisible n'est pas un indice en soi : on l'ignore plutôt que de condamner le fichier.</summary>
+    private static IReadOnlyList<SandboxIndicator> InspectImports(PEReader peReader)
+    {
+        try
+        {
+            return ImportRules.Evaluate(PeImportAnalyzer.ReadImportedFunctions(peReader));
+        }
+        catch (Exception ex) when (ex is BadImageFormatException or InvalidOperationException or ArgumentException)
+        {
+            return Array.Empty<SandboxIndicator>();
+        }
     }
 }

@@ -12,6 +12,9 @@
   <Folder Name="/ui/">
     <Project Path="ui/KeySecurityAI/KeySecurityAI.csproj" />
   </Folder>
+  <Folder Name="/demo/">
+    <Project Path="demo/KeySecurity.Sandbox.Demo/KeySecurity.Sandbox.Demo.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KeySecurity.Core.Tests/KeySecurity.Core.Tests.csproj" />
     <Project Path="tests/KeySecurity.Sandbox.Tests/KeySecurity.Sandbox.Tests.csproj" />
