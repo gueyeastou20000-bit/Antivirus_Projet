@@ -1,83 +1,38 @@
-﻿using System.Windows;
+using System.Windows;
+using System.Windows.Controls;
+using System.Collections.Generic;
 using KeySecurityAI.Services;
-
+using KeySecurityAI.Views;
 namespace KeySecurityAI;
-
 public partial class MainWindow : Window
 {
+    private readonly Dictionary<string, UserControl> _viewCache = new(StringComparer.OrdinalIgnoreCase);
+
     public MainWindow()
     {
         InitializeComponent();
-
-        LogService.Write(
-            "INFO",
-            "Application",
-            "KEYSECURITY AI a demarre."
-        );
-
+        LogService.Write("INFO", "Application", "KEYSECURITY AI a démarré avec navigation par vues.");
         NotificationService.InitializeDemoNotificationsIfNeeded();
-
-        UpdateNotificationCount();
+        ShowDashboard();
     }
+    private void ShowDashboard() => Navigate("dashboard", () => new DashboardView());
+    private void Dashboard_Click(object sender, RoutedEventArgs e) => ShowDashboard();
+    private void Inventory_Click(object sender, RoutedEventArgs e) => Navigate("inventory", () => new InventoryView());
+    private void Notifications_Click(object sender, RoutedEventArgs e) => Navigate("notifications", () => new NotificationsView());
+    private void Alerts_Click(object sender, RoutedEventArgs e) => Navigate("alerts", () => new AlertsView());
+    private void Incidents_Click(object sender, RoutedEventArgs e) => Navigate("incidents", () => new IncidentsView());
+    private void ControlCenter_Click(object sender, RoutedEventArgs e) => Navigate("control", () => new ControlCenterView());
+    private void History_Click(object sender, RoutedEventArgs e) => Navigate("history", () => new HistoryView());
+    private void Observability_Click(object sender, RoutedEventArgs e) => Navigate("observability", () => new ObservabilityView());
+    private void Settings_Click(object sender, RoutedEventArgs e) => Navigate("settings", () => new SettingsView());
 
-    private void UpdateNotificationCount()
+    private void Navigate(string key, Func<UserControl> factory)
     {
-        NotificationCount.Text =
-            NotificationService.GetUnreadCount().ToString();
-    }
-
-    private void TableauBord_Click(object sender, RoutedEventArgs e)
-    {
-        MessageBox.Show(
-            "Vous etes deja sur le tableau de bord.",
-            "KEYSECURITY AI"
-        );
-    }
-
-    private void Notifications_Click(object sender, RoutedEventArgs e)
-    {
-        NotificationsWindow window = new NotificationsWindow
+        if (!_viewCache.TryGetValue(key, out var view))
         {
-            Owner = this
-        };
-
-        window.ShowDialog();
-        UpdateNotificationCount();
-    }
-
-    private void Alertes_Click(object sender, RoutedEventArgs e)
-    {
-        AlertsWindow window = new AlertsWindow { Owner = this };
-        window.ShowDialog();
-    }
-
-    private void Incidents_Click(object sender, RoutedEventArgs e)
-    {
-        IncidentsWindow window = new IncidentsWindow { Owner = this };
-        window.ShowDialog();
-    }
-
-    private void CentreControle_Click(object sender, RoutedEventArgs e)
-    {
-        ControlCenterWindow window = new ControlCenterWindow { Owner = this };
-        window.ShowDialog();
-    }
-
-    private void Historique_Click(object sender, RoutedEventArgs e)
-    {
-        HistoryWindow window = new HistoryWindow { Owner = this };
-        window.ShowDialog();
-    }
-
-    private void Observabilite_Click(object sender, RoutedEventArgs e)
-    {
-        ObservabilityWindow window = new ObservabilityWindow { Owner = this };
-        window.ShowDialog();
-    }
-
-    private void Parametres_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsWindow window = new SettingsWindow { Owner = this };
-        window.ShowDialog();
+            view = factory();
+            _viewCache[key] = view;
+        }
+        MainContent.Content = view;
     }
 }

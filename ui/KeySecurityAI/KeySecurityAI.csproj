@@ -1,18 +1,21 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\app-logo.ico</ApplicationIcon>
   </PropertyGroup>
-
   <ItemGroup>
-    <Protobuf Include="Protos\policy.proto"
-              GrpcServices="Client" />
+    <ProjectReference Include="..\..\assistant\KeySecurity.Intelligence\KeySecurity.Intelligence.csproj" />
   </ItemGroup>
-
+  <ItemGroup>
+    <Resource Include="Assets\app-logo.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="Protos\policy.proto" GrpcServices="Client" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
     <PackageReference Include="Google.Protobuf" Version="3.36.2" />
@@ -21,5 +24,4 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
-
 </Project>

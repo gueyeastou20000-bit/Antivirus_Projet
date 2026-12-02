@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\KeySecurity.Intelligence\KeySecurity.Intelligence.csproj" />
+    <ProjectReference Include="..\..\src\KeySecurity.Contracts\KeySecurity.Contracts.csproj" />
   </ItemGroup>
 </Project>

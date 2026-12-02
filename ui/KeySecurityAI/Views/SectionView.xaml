@@ -1,0 +1,15 @@
+<UserControl x:Class="KeySecurityAI.Views.SectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#101522">
+    <Grid Margin="30"><StackPanel>
+        <TextBlock x:Name="SectionLabel" Foreground="#FF9F43" FontWeight="Bold" FontSize="13"/>
+        <TextBlock x:Name="SectionTitle" Foreground="White" FontSize="30" FontWeight="Bold" Margin="0,8,0,0"/>
+        <TextBlock x:Name="SectionDescription" Foreground="#94A3B8" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,24"/>
+        <Border Background="#1C2638" CornerRadius="12" Padding="24">
+            <StackPanel><TextBlock Text="État de la section" Foreground="#94A3B8" FontWeight="Bold"/>
+                <TextBlock x:Name="SectionStatus" Foreground="White" FontSize="18" Margin="0,12,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+    </StackPanel></Grid>
+</UserControl>
