@@ -22,4 +22,5 @@ public sealed record SecurityEvent(
     string? ProcessName = null,
     string? FilePath = null,
     string? Sha256 = null,
-    IReadOnlyDictionary<string, string>? Properties = null);
+    IReadOnlyDictionary<string, string>? Properties = null,
+    DateTimeOffset? ProcessStartTime = null);

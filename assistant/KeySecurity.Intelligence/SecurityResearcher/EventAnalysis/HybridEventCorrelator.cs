@@ -1,11 +1,13 @@
-﻿using KeySecurity.Intelligence.Core.Abstractions;
+﻿
+using KeySecurity.Intelligence.Core.Abstractions;
 using KeySecurity.Intelligence.Core.Models;
 
 namespace KeySecurity.Intelligence.SecurityResearcher.EventAnalysis;
 
 /// <summary>
-/// Première version robuste du moteur de corrélation déterministe.
-/// Les relations sont établies à partir d'indices vérifiables.
+/// Moteur de corrélation déterministe basé sur des indices vérifiables.
+/// Les relations temporelles sont établies entre des paires d'événements.
+/// Les groupes sont ensuite construits à partir des relations directes.
 /// </summary>
 public sealed class HybridEventCorrelator : IEventCorrelator
 {
@@ -87,35 +89,35 @@ public sealed class HybridEventCorrelator : IEventCorrelator
         }
 
         // RÈGLE 3 : même hôte, PID et nom de processus,
-        // dans une fenêtre temporelle limitée.
+        // avec corrélation temporelle pair-à-pair.
+
+        // RÈGLE 3 : même hôte, PID et nom de processus,
+        // avec corrélation temporelle pair-à-pair.
         var processGroups = eventList
             .Where(e =>
                 e.ProcessId.HasValue &&
                 e.ProcessId.Value > 0 &&
-                !string.IsNullOrWhiteSpace(e.HostId))
+                !string.IsNullOrWhiteSpace(e.HostId) &&
+                e.ProcessStartTime.HasValue)
             .GroupBy(e => (
                 HostId: e.HostId.Trim().ToUpperInvariant(),
                 ProcessId: e.ProcessId!.Value,
-                ProcessName: NormalizeProcessName(e.ProcessName)));
+                ProcessName: NormalizeProcessName(e.ProcessName),
+                ProcessStartTime: e.ProcessStartTime!.Value));
 
+        // Un événement peut appartenir à plusieurs groupes.
         foreach (var processGroup in processGroups)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            foreach (var temporalGroup in CreateTemporalGroups(
+            var processCorrelationGroups = CreatePairwiseProcessGroups(
                 processGroup,
-                _processCorrelationWindow))
-            {
-                if (temporalGroup.Length < 2)
-                    continue;
+                _processCorrelationWindow,
+                cancellationToken);
 
-                groups.Add(CreateGroup(
-                    temporalGroup,
-                    CorrelationType.SameProcess,
-                    CorrelationStrength.Moderate,
-                    $"Même hôte, PID et nom de processus, dans une fenêtre de {_processCorrelationWindow.TotalMinutes:g} minute(s)."));
-            }
+            groups.AddRange(processCorrelationGroups);
         }
+
 
         // Un événement peut appartenir à plusieurs groupes.
         var correlatedEventIds = groups
@@ -133,39 +135,137 @@ public sealed class HybridEventCorrelator : IEventCorrelator
             uncorrelatedEventIds));
     }
 
-    private static IReadOnlyList<SecurityEvent[]> CreateTemporalGroups(
-        IEnumerable<SecurityEvent> events,
-        TimeSpan maxWindow)
+    /// <summary>
+    /// Construit les relations temporelles directes entre les événements,
+    /// puis regroupe les événements appartenant à une même composante connexe.
+    /// </summary>
+    private static IReadOnlyList<CorrelatedEventGroup>
+        CreatePairwiseProcessGroups(
+            IEnumerable<SecurityEvent> events,
+            TimeSpan maxWindow,
+            CancellationToken cancellationToken)
     {
         var ordered = events
             .OrderBy(e => e.Timestamp)
             .ToArray();
 
-        var result = new List<SecurityEvent[]>();
-        var currentGroup = new List<SecurityEvent>();
-        DateTimeOffset? groupStart = null;
+        var parent = Enumerable.Range(0, ordered.Length).ToArray();
+        var rank = new int[ordered.Length];
 
-        foreach (var currentEvent in ordered)
+        var evidenceByPair = new List<CorrelationEvidence>();
+
+        // Comparaison de chaque paire d'événements.
+        for (var i = 0; i < ordered.Length; i++)
         {
-            if (groupStart is null ||
-                currentEvent.Timestamp - groupStart.Value <= maxWindow)
-            {
-                currentGroup.Add(currentEvent);
-                groupStart ??= currentEvent.Timestamp;
-            }
-            else
-            {
-                result.Add(currentGroup.ToArray());
+            cancellationToken.ThrowIfCancellationRequested();
 
-                currentGroup = [currentEvent];
-                groupStart = currentEvent.Timestamp;
+            for (var j = i + 1; j < ordered.Length; j++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var elapsed = ordered[j].Timestamp - ordered[i].Timestamp;
+
+                // Les événements sont triés chronologiquement.
+                // Si la fenêtre est dépassée, les suivants le seront aussi.
+                if (elapsed > maxWindow)
+                    break;
+
+                var first = ordered[i];
+                var second = ordered[j];
+
+                // Chaque relation directe possède sa propre preuve.
+                evidenceByPair.Add(new CorrelationEvidence(
+                    EvidenceId: Guid.NewGuid().ToString("N"),
+                    Type: CorrelationType.SameProcess,
+                    Description:
+                        $"Même hôte, PID et nom de processus. " +
+                        $"Écart temporel : {elapsed.TotalMinutes:g} minute(s).",
+                    RelatedEventIds:
+                        new[] { first.EventId, second.EventId },
+                    Strength: CorrelationStrength.Moderate));
+
+                Union(parent, rank, i, j);
             }
         }
 
-        if (currentGroup.Count > 0)
-            result.Add(currentGroup.ToArray());
+        // Construction des composantes connexes.
+        var components = Enumerable.Range(0, ordered.Length)
+            .Where(i => Find(parent, i) == i)
+            .ToArray();
+
+        var result = new List<CorrelatedEventGroup>();
+
+        foreach (var root in components)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var indexes = Enumerable.Range(0, ordered.Length)
+                .Where(i => Find(parent, i) == root)
+                .ToArray();
+
+            if (indexes.Length < 2)
+                continue;
+
+            var eventIds = indexes
+                .Select(i => ordered[i].EventId)
+                .ToArray();
+
+            var eventIdSet = eventIds.ToHashSet();
+
+            // Ne conserve que les preuves directes de cette composante.
+            var componentEvidence = evidenceByPair
+                .Where(e => e.RelatedEventIds.All(
+                    eventIdSet.Contains))
+                .ToArray();
+
+            result.Add(new CorrelatedEventGroup(
+                GroupId: Guid.NewGuid(),
+                EventIds: eventIds,
+                Evidence: componentEvidence));
+        }
 
         return result;
+    }
+
+    /// <summary>
+    /// Recherche la racine d'un élément avec compression de chemin.
+    /// </summary>
+    private static int Find(int[] parent, int item)
+    {
+        if (parent[item] != item)
+            parent[item] = Find(parent, parent[item]);
+
+        return parent[item];
+    }
+
+    /// <summary>
+    /// Fusionne deux composantes avec union par rang.
+    /// </summary>
+    private static void Union(
+        int[] parent,
+        int[] rank,
+        int first,
+        int second)
+    {
+        var rootFirst = Find(parent, first);
+        var rootSecond = Find(parent, second);
+
+        if (rootFirst == rootSecond)
+            return;
+
+        if (rank[rootFirst] < rank[rootSecond])
+        {
+            parent[rootFirst] = rootSecond;
+        }
+        else if (rank[rootFirst] > rank[rootSecond])
+        {
+            parent[rootSecond] = rootFirst;
+        }
+        else
+        {
+            parent[rootSecond] = rootFirst;
+            rank[rootFirst]++;
+        }
     }
 
     private static CorrelatedEventGroup CreateGroup(
@@ -189,7 +289,7 @@ public sealed class HybridEventCorrelator : IEventCorrelator
         return new CorrelatedEventGroup(
             GroupId: Guid.NewGuid(),
             EventIds: eventIds,
-            Evidence: [evidence]);
+            Evidence: new[] { evidence });
     }
 
     private static bool IsValidSha256(string? hash)

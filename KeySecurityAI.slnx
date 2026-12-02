@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/assistant/">
+    <Project Path="assistant/KeySecurity.EDR/KeySecurity.EDR.csproj" />
+    <Project Path="assistant/KeySecurity.Intelligence/KeySecurity.Intelligence.csproj" />
+    <Project Path="assistant/KeySecurity.XDR/KeySecurity.XDR.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/KeySecurity.Agent/KeySecurity.Agent.csproj" />
     <Project Path="src/KeySecurity.Contracts/KeySecurity.Contracts.csproj" />
@@ -10,5 +15,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/KeySecurity.Core.Tests/KeySecurity.Core.Tests.csproj" />
+    <Project Path="tests/KeySecurity.EDR.Tests/KeySecurity.EDR.Tests.csproj" />
+    <Project Path="tests/KeySecurity.Intelligence.Tests/KeySecurity.Intelligence.Tests.csproj" />
+    <Project Path="tests/KeySecurity.XDR.Tests/KeySecurity.XDR.Tests.csproj" />
   </Folder>
 </Solution>

@@ -27,3 +27,20 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+
+# Données locales Threat Intelligence (bases SQLite, sources téléchargées, extractions, sauvegardes)
+data/ThreatIntelligence/Database/
+data/ThreatIntelligence/Sources/
+data/ThreatIntelligence/**/*.db
+data/ThreatIntelligence/**/*.db-wal
+data/ThreatIntelligence/**/*.db-shm
+data/ThreatIntelligence/**/*.sqlite
+data/ThreatIntelligence/**/*.sqlite3
+data/ThreatIntelligence/**/*.bak.db
+data/ThreatIntelligence/**/*.zip
+data/ThreatIntelligence/**/*.gz
+data/ThreatIntelligence/**/*.staging
+data/ThreatIntelligence/**/Extracted/
+data/ThreatIntelligence/**/Baseline/
+data/ThreatIntelligence/**/Backups/
+

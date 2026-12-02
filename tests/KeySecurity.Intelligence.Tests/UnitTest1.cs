@@ -14,20 +14,28 @@ public class HybridEventCorrelatorTests
         string? processName = null,
         string? filePath = null,
         string? sha256 = null,
-        DateTimeOffset? timestamp = null)
-     {
-        return new SecurityEvent(
-            EventId: Guid.NewGuid(),
-            Timestamp: timestamp ?? DateTimeOffset.UtcNow,
-            HostId: hostId,
-            Source: EventSource.Edr,
-            EventType: "TestEvent",
-            Description: "Synthetic test event",
-            ProcessId: processId,
-            ProcessName: processName,
-            FilePath: filePath,
-            Sha256: sha256);
-    }
+        DateTimeOffset? timestamp = null,
+        DateTimeOffset? processStartTime = null,
+        bool omitProcessStartTime = false)
+        {
+            var defaultProcessStartTime =
+                new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
+            return new SecurityEvent(
+                EventId: Guid.NewGuid(),
+                Timestamp: timestamp ?? DateTimeOffset.UtcNow,
+                HostId: hostId,
+                Source: EventSource.Edr,
+                EventType: "TestEvent",
+                Description: "Synthetic test event",
+                ProcessId: processId,
+                ProcessName: processName,
+                FilePath: filePath,
+                Sha256: sha256,
+                ProcessStartTime: omitProcessStartTime
+                    ? null
+                    : processStartTime ?? defaultProcessStartTime);
+        }
 
     [Fact]
     public async Task SameSha256_ShouldCreateCorrelationGroup()
@@ -250,5 +258,180 @@ public class HybridEventCorrelatorTests
             _correlator.CorrelateAsync(
                 new[] { CreateEvent() },
                 cancellation.Token));
+    }
+    [Fact]
+    public async Task PairwiseCorrelation_ShouldConnectChainedEvents()
+    {
+        var start = DateTimeOffset.UtcNow;
+
+        var first = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start);
+
+        var second = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(4));
+
+        var third = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(8));
+
+        var result = await _correlator.CorrelateAsync(
+            new[] { first, second, third });
+
+        var group = Assert.Single(result.Groups);
+
+        Assert.Equal(3, group.EventIds.Count);
+        Assert.Contains(first.EventId, group.EventIds);
+        Assert.Contains(second.EventId, group.EventIds);
+        Assert.Contains(third.EventId, group.EventIds);
+
+        Assert.Equal(2, group.Evidence.Count);
+
+        Assert.Contains(group.Evidence, evidence =>
+            evidence.RelatedEventIds.Count == 2 &&
+            evidence.RelatedEventIds.Contains(first.EventId) &&
+            evidence.RelatedEventIds.Contains(second.EventId));
+
+        Assert.Contains(group.Evidence, evidence =>
+            evidence.RelatedEventIds.Count == 2 &&
+            evidence.RelatedEventIds.Contains(second.EventId) &&
+            evidence.RelatedEventIds.Contains(third.EventId));
+    }
+    [Fact]
+    public async Task PairwiseCorrelation_ShouldRejectEventsOutsideWindow()
+    {
+        var start = DateTimeOffset.UtcNow;
+
+        var first = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start);
+
+        var second = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(6));
+
+        var result = await _correlator.CorrelateAsync(
+            new[] { first, second });
+
+        Assert.Empty(result.Groups);
+
+        Assert.Contains(first.EventId, result.UncorrelatedEventIds);
+        Assert.Contains(second.EventId, result.UncorrelatedEventIds);
+    }
+    [Fact]
+    public async Task PairwiseCorrelation_ShouldKeepUnrelatedEventsSeparate()
+    {
+        var start = DateTimeOffset.UtcNow;
+
+        var first = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start);
+
+        var second = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(4));
+
+        var third = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(8));
+
+        var distant = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(20));
+
+        var result = await _correlator.CorrelateAsync(
+            new[] { first, second, third, distant });
+
+        var group = Assert.Single(result.Groups);
+
+        Assert.Equal(3, group.EventIds.Count);
+
+        Assert.Contains(first.EventId, group.EventIds);
+        Assert.Contains(second.EventId, group.EventIds);
+        Assert.Contains(third.EventId, group.EventIds);
+
+        Assert.DoesNotContain(distant.EventId, group.EventIds);
+        Assert.Contains(distant.EventId, result.UncorrelatedEventIds);
+    }
+    [Fact]
+    public async Task SameProcessStartTime_ShouldAllowCorrelation()
+    {
+        var start = DateTimeOffset.UtcNow;
+        var processStart = start.AddMinutes(-10);
+
+        var first = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start,
+            processStartTime: processStart);
+
+        var second = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(2),
+            processStartTime: processStart);
+
+        var result = await _correlator.CorrelateAsync(
+            new[] { first, second });
+
+        var group = Assert.Single(result.Groups);
+
+        Assert.Equal(2, group.EventIds.Count);
+    }
+    [Fact]
+    public async Task DifferentProcessStartTimes_ShouldNotCorrelate()
+    {
+        var start = DateTimeOffset.UtcNow;
+
+        var first = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start,
+            processStartTime: start.AddMinutes(-10));
+
+        var second = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(2),
+            processStartTime: start.AddMinutes(1));
+
+        var result = await _correlator.CorrelateAsync(
+            new[] { first, second });
+
+        Assert.Empty(result.Groups);
+        Assert.Equal(2, result.UncorrelatedEventIds.Count);
+    }
+    [Fact]
+    public async Task MissingProcessStartTime_ShouldNotCorrelateByProcess()
+    {
+        var start = DateTimeOffset.UtcNow;
+
+        var first = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start,
+            omitProcessStartTime: true);
+
+        var second = CreateEvent(
+            processId: 1200,
+            processName: "sample.exe",
+            timestamp: start.AddMinutes(2),
+            omitProcessStartTime: true);
+
+        var result = await _correlator.CorrelateAsync(
+            new[] { first, second });
+
+        Assert.Empty(result.Groups);
+        Assert.Equal(2, result.UncorrelatedEventIds.Count);
     }
 }
