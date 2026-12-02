@@ -8,7 +8,6 @@
     <Project Path="src/KeySecurity.Agent/KeySecurity.Agent.csproj" />
     <Project Path="src/KeySecurity.Contracts/KeySecurity.Contracts.csproj" />
     <Project Path="src/KeySecurity.Core/KeySecurity.Core.csproj" />
-    <Project Path="src/KeySecurity.Intelligence/KeySecurity.Intelligence.csproj" />
     <Project Path="src/KeySecurity.IPC/KeySecurity.IPC.csproj" />
     <Project Path="src/KeySecurity.Ngav/KeySecurity.Ngav.csproj" />
     <Project Path="src/KeySecurity.Sandbox/KeySecurity.Sandbox.csproj" />
