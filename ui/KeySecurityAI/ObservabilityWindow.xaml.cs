@@ -1,0 +1,21 @@
+using System.Windows;
+using KeySecurityAI.Services;
+
+namespace KeySecurityAI;
+
+public partial class ObservabilityWindow : Window
+{
+    public ObservabilityWindow()
+    {
+        InitializeComponent();
+        LoadLogs();
+    }
+
+    private void LoadLogs()
+    {
+        var logs = LogService.ReadAll();
+
+        LogsGrid.ItemsSource = logs;
+        LogsCount.Text = logs.Count.ToString();
+    }
+}
