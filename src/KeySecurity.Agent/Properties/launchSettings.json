@@ -1,12 +1,16 @@
-﻿{
-  "$schema": "https://json.schemastore.org/launchsettings.json",
+{
   "profiles": {
     "KeySecurity.Agent": {
       "commandName": "Project",
-      "dotnetRunMessages": true,
       "environmentVariables": {
         "DOTNET_ENVIRONMENT": "Development"
-      }
+      },
+      "dotnetRunMessages": true
+    },
+    "Profile 1": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Users\\GOLD COMPUTERS\\Documents\\GitHub\\DEVOIR_C#\\gestion_pressingApp\\PressingManager.slnx"
     }
-  }
+  },
+  "$schema": "https://json.schemastore.org/launchsettings.json"
 }
