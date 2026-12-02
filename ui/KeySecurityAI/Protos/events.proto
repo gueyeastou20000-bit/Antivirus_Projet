@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+option csharp_namespace = "KeySecurity.IPC.Events";
+
+package securityevents;
+
+service EventService {
+    // L'Agent envoie un événement au serveur IPC.
+    rpc PublishEvent (SecurityEventRequest) returns (EventResponse);
+
+    // WPF reçoit les événements en temps réel.
+    rpc StreamEvents (Empty) returns (stream SecurityEventRequest);
+}
+
+message Empty {}
+
+message SecurityEventRequest {
+    string id = 1;
+    string timestamp = 2;
+    int32 category = 3;
+    int32 type = 4;
+    int32 severity = 5;
+    string source_module = 6;
+    string host = 7;
+    string process_name = 8;
+    int32 process_id = 9;
+    string user = 10;
+    string process_hash = 11;
+    string target_path = 12;
+    string target_hash = 13;
+    string remote_address = 14;
+    int32 port = 15;
+    map<string, string> metadata = 16;
+    string correlation_id = 17;
+    string raw_payload = 18;
+}
+
+message EventResponse {
+    bool success = 1;
+    string message = 2;
+}

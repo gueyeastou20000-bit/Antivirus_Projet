@@ -9,13 +9,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Protocole de gestion des politiques -->
     <Protobuf Include="Protos\policy.proto"
+              GrpcServices="Client" />
+
+    <!-- Protocole de gestion des événements -->
+    <Protobuf Include="Protos\events.proto"
               GrpcServices="Client" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
     <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+
     <PackageReference Include="Grpc.Tools" Version="2.86.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

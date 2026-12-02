@@ -20,27 +20,6 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="7"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#FF9F43"/>
-                                <Setter Property="Foreground" Value="#101522"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
     </Window.Resources>
 
@@ -51,10 +30,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- MENU LATERAL -->
-        <Border Grid.Column="0"
-                Background="#151E2E"
-                Padding="15">
-
+        <Border Grid.Column="0" Background="#151E2E" Padding="15">
             <DockPanel>
 
                 <StackPanel DockPanel.Dock="Top">
@@ -74,18 +50,14 @@
                             Click="TableauBord_Click"
                             Style="{StaticResource MenuButton}"/>
 
-                    <!-- NOTIFICATIONS -->
                     <Button Click="Notifications_Click"
                             Style="{StaticResource MenuButton}">
-
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Notifications"/>
-
                             <Border Background="#DC2626"
                                     CornerRadius="9"
                                     Padding="7,2"
                                     Margin="12,0,0,0">
-
                                 <TextBlock x:Name="NotificationCount"
                                            Text="0"
                                            Foreground="White"
@@ -93,7 +65,6 @@
                                            FontWeight="Bold"/>
                             </Border>
                         </StackPanel>
-
                     </Button>
 
                     <Button Content="Alertes"
@@ -122,19 +93,17 @@
 
                 </StackPanel>
 
-                <StackPanel DockPanel.Dock="Bottom"
-                            Margin="5,20,5,10">
-
-                    <TextBlock Text="MODE DEMONSTRATION"
+                <StackPanel DockPanel.Dock="Bottom" Margin="5,20,5,10">
+                    <TextBlock Text="CONNEXION AGENT"
                                Foreground="#FF9F43"
                                FontWeight="Bold"
                                FontSize="11"/>
 
-                    <TextBlock Text="Non connecte"
+                    <TextBlock x:Name="ConnectionStatusText"
+                               Text="Connexion en attente..."
                                Foreground="#8492A6"
                                FontSize="12"
                                Margin="0,5,0,0"/>
-
                 </StackPanel>
 
             </DockPanel>
@@ -169,13 +138,15 @@
                                    FontSize="12"
                                    FontWeight="Bold"/>
 
-                        <TextBlock Text="Mode demonstration"
+                        <TextBlock x:Name="ProtectionStatusText"
+                                   Text="En attente de connexion"
                                    Foreground="#FF9F43"
                                    FontSize="24"
                                    FontWeight="Bold"
                                    Margin="0,10,0,5"/>
 
-                        <TextBlock Text="Aucune protection reelle n'est encore connectee."
+                        <TextBlock x:Name="ProtectionDescriptionText"
+                                   Text="Connexion avec l'Agent KEYSECURITY..."
                                    Foreground="White"
                                    FontSize="13"/>
 
@@ -189,20 +160,37 @@
                            Foreground="White"
                            Margin="0,0,0,15"/>
 
-                <UniformGrid Columns="3"
-                             Margin="0,0,0,25">
+                <UniformGrid Columns="3" Margin="0,0,0,25">
 
                     <Border Background="#1C2638"
                             CornerRadius="10"
                             Padding="20"
                             Margin="5">
-
                         <StackPanel>
-                            <TextBlock Text="Protection"
+                            <TextBlock Text="Menaces actives"
                                        Foreground="#8492A6"
                                        FontSize="13"/>
 
-                            <TextBlock Text="Demo"
+                            <TextBlock x:Name="ActiveThreatsText"
+                                       Text="--"
+                                       Foreground="#EF4444"
+                                       FontSize="25"
+                                       FontWeight="Bold"
+                                       Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#1C2638"
+                            CornerRadius="10"
+                            Padding="20"
+                            Margin="5">
+                        <StackPanel>
+                            <TextBlock Text="Actions en attente"
+                                       Foreground="#8492A6"
+                                       FontSize="13"/>
+
+                            <TextBlock x:Name="PendingActionsText"
+                                       Text="--"
                                        Foreground="#FF9F43"
                                        FontSize="25"
                                        FontWeight="Bold"
@@ -214,35 +202,18 @@
                             CornerRadius="10"
                             Padding="20"
                             Margin="5">
-
                         <StackPanel>
-                            <TextBlock Text="Alertes"
+                            <TextBlock Text="Derniere analyse"
                                        Foreground="#8492A6"
                                        FontSize="13"/>
 
-                            <TextBlock Text="03"
+                            <TextBlock x:Name="LastScanText"
+                                       Text="Non disponible"
                                        Foreground="White"
-                                       FontSize="25"
+                                       FontSize="16"
                                        FontWeight="Bold"
-                                       Margin="0,10,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Background="#1C2638"
-                            CornerRadius="10"
-                            Padding="20"
-                            Margin="5">
-
-                        <StackPanel>
-                            <TextBlock Text="Incidents"
-                                       Foreground="#8492A6"
-                                       FontSize="13"/>
-
-                            <TextBlock Text="03"
-                                       Foreground="White"
-                                       FontSize="25"
-                                       FontWeight="Bold"
-                                       Margin="0,10,0,0"/>
+                                       Margin="0,10,0,0"
+                                       TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
@@ -261,22 +232,16 @@
                                    Foreground="White"
                                    Margin="0,0,0,15"/>
 
-                        <TextBlock Text="- Application demarree"
+                        <TextBlock x:Name="RecentActivityText"
+                                   Text="En attente des informations de l'Agent."
                                    Foreground="#DCE3EE"
-                                   Margin="0,7"/>
-
-                        <TextBlock Text="- Trois alertes de demonstration enregistrees"
-                                   Foreground="#DCE3EE"
-                                   Margin="0,7"/>
-
-                        <TextBlock Text="- Centre de controle disponible"
-                                   Foreground="#DCE3EE"
+                                   TextWrapping="Wrap"
                                    Margin="0,7"/>
 
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Les donnees sont fictives et servent uniquement a la demonstration."
+                <TextBlock Text="Les statistiques affichées proviennent de l'Agent lorsqu'il est connecté."
                            Foreground="#8492A6"
                            FontSize="11"
                            TextWrapping="Wrap"
@@ -284,6 +249,5 @@
 
             </StackPanel>
         </ScrollViewer>
-
     </Grid>
 </Window>
